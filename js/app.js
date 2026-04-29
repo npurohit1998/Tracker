@@ -163,10 +163,27 @@ function renderToday() {
   const plannedText = getTodayPlannedText(1);
   const plannedTextP2 = getTodayPlannedText(2);
 
-  // P1 card
-  container.appendChild(buildTodayCard(1, state.todayP1, plannedText, state.todayP1Done));
-  // P2 card
-  container.appendChild(buildTodayCard(2, state.todayP2, plannedTextP2, state.todayP2Done));
+  // P1 card - अगर पूरा हो गया है तो Success Message दिखाएं
+  if (state.todayP1Done) {
+    const doneCard = document.createElement('div');
+    doneCard.className = 'today-card';
+    doneCard.style.textAlign = 'center';
+    doneCard.innerHTML = `<h3 style="color:var(--green); margin:10px 0;">🎉 Paper-1 का आज का काम पूरा!</h3>`;
+    container.appendChild(doneCard);
+  } else {
+    container.appendChild(buildTodayCard(1, state.todayP1, plannedText, false));
+  }
+
+  // P2 card - अगर पूरा हो गया है तो Success Message दिखाएं
+  if (state.todayP2Done) {
+    const doneCard = document.createElement('div');
+    doneCard.className = 'today-card p2';
+    doneCard.style.textAlign = 'center';
+    doneCard.innerHTML = `<h3 style="color:var(--green); margin:10px 0;">🎉 Paper-2 का आज का काम पूरा!</h3>`;
+    container.appendChild(doneCard);
+  } else {
+    container.appendChild(buildTodayCard(2, state.todayP2, plannedTextP2, false));
+  }
 
   // Routine
   const rg = document.getElementById('routine-grid');
@@ -189,35 +206,46 @@ function buildTodayCard(paper, topicId, plannedText, isDone) {
 
   const label = paper === 1 ? 'Paper-1 — आज का Topic' : 'Paper-2 — आज का Topic';
   const topicDesc = topicId ? getTopicDescription(topicId, paper) : 'सभी topics पूरे! 🎉';
-  const planned = plannedText || topicDesc;
+
+  // लॉजिक: चेक करें कि क्या यूज़र ने टॉपिक को खुद बदला है
+  const suggestedId = getSuggestedTopics(paper);
+  const isManual = topicId !== suggestedId;
+
+  // अगर खुद बदला है, तो बदला हुआ नाम दिखाएं। वरना प्लान किया हुआ टेक्स्ट दिखाएं।
+  const planned = isManual ? topicDesc : (plannedText || topicDesc);
 
   card.innerHTML = `
     <div class="today-card-label">${label}</div>
     <div class="today-card-topic">${planned}</div>
-    ${topicId ? `
+    ${topicId && !isManual && plannedText ? `
     <div style="font-size:11px; color:var(--text3); margin-bottom:10px;">
-      📌 Suggested: <em>${topicId ? getTopicDescription(topicId, paper) : ''}</em>
+      📌 Suggested: <em>${topicDesc}</em>
     </div>` : ''}
     <div class="today-card-actions">
-      <button class="btn-done ${isDone ? 'active' : ''}" id="done-btn-${paper}">
-        ${isDone ? '✅ Complete!' : '✔ Mark Done'}
-      </button>
+      <button class="btn-done" id="done-btn-${paper}">✔ Mark Done</button>
       <button class="btn-change" id="change-btn-${paper}">✏ Topic बदलें</button>
     </div>
   `;
 
+  // Done बटन क्लिक होने पर
   card.querySelector(`#done-btn-${paper}`).addEventListener('click', () => {
     if (paper === 1) {
-      state.todayP1Done = !state.todayP1Done;
-      if (state.todayP1Done && topicId) setTopicDone(topicId, true);
+      state.todayP1Done = true;
+      if (topicId) setTopicDone(topicId, true);
     } else {
-      state.todayP2Done = !state.todayP2Done;
-      if (state.todayP2Done && topicId) setTopicDone(topicId, true);
+      state.todayP2Done = true;
+      if (topicId) setTopicDone(topicId, true);
     }
     saveState();
-    renderToday();
+    
+    // बाकी टैब्स में भी काउंट्स अपडेट करें
     updateProgressBars();
-    showToast(isDone ? '↩ Unmarked' : '🎉 Topic complete!');
+    if (paper === 1) renderPaperTab(PAPER1_SUBJECTS, 'paper1-list', 'p1-done-count');
+    if (paper === 2) renderPaperTab(PAPER2_SUBJECTS, 'paper2-list', 'p2-done-count');
+
+    // UI रिफ्रेश करें (कार्ड हट जाएगा)
+    renderToday();
+    showToast('🎉 Topic complete!');
   });
 
   card.querySelector(`#change-btn-${paper}`).addEventListener('click', () => {
@@ -226,7 +254,6 @@ function buildTodayCard(paper, topicId, plannedText, isDone) {
 
   return card;
 }
-
 // ===== TOPIC SELECTOR MODAL =====
 let modalFor = 1;
 function openTopicModal(paper) {
