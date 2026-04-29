@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="description" content="RPSC 1st Grade 2026 — Syllabus Tracker">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RPSC 2026">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>RPSC 2026 — Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <!-- Splash / Install Prompt -->
+  <div id="install-banner" class="hidden">
+    <span>📲 होम स्क्रीन पर Add करें</span>
+    <button id="install-btn">Install</button>
+    <button id="dismiss-btn">✕</button>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-top">
+      <div class="logo">📚 RPSC <span>2026</span></div>
+      <div class="exam-countdown">
+        <div class="count-num" id="days-left">—</div>
+        <div class="count-label">दिन बचे</div>
+      </div>
+    </div>
+    <div class="progress-overview">
+      <div class="prog-item">
+        <div class="prog-label">Paper-1</div>
+        <div class="prog-bar-wrap">
+          <div class="prog-bar" id="p1-bar"></div>
+        </div>
+        <div class="prog-pct" id="p1-pct">0%</div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-label">Paper-2</div>
+        <div class="prog-bar-wrap">
+          <div class="prog-bar p2" id="p2-bar"></div>
+        </div>
+        <div class="prog-pct" id="p2-pct">0%</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nav Tabs -->
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="today">आज का काम</button>
+    <button class="nav-tab" data-tab="paper1">Paper-1</button>
+    <button class="nav-tab" data-tab="paper2">Paper-2</button>
+    <button class="nav-tab" data-tab="todos">To-Do</button>
+    <button class="nav-tab" data-tab="stats">Progress</button>
+  </nav>
+
+  <!-- TODAY TAB -->
+  <section id="tab-today" class="tab-content active">
+    <div class="section-head">
+      <h2 id="today-date"></h2>
+      <span class="tag-deadline">15 मई तक: Syllabus पूरा</span>
+    </div>
+    <div id="today-plan" class="today-plan"></div>
+    <div class="section-head" style="margin-top:20px;">
+      <h2>Daily Routine</h2>
+    </div>
+    <div class="routine-grid" id="routine-grid"></div>
+  </section>
+
+  <!-- PAPER 1 TAB -->
+  <section id="tab-paper1" class="tab-content">
+    <div class="section-head">
+      <h2>Paper-1 Syllabus</h2>
+      <span class="tag-info" id="p1-done-count">0/0 टॉपिक</span>
+    </div>
+    <div id="paper1-list" class="topic-list"></div>
+  </section>
+
+  <!-- PAPER 2 TAB -->
+  <section id="tab-paper2" class="tab-content">
+    <div class="section-head">
+      <h2>Paper-2 Syllabus</h2>
+      <span class="tag-info" id="p2-done-count">0/0 टॉपिक</span>
+    </div>
+    <div id="paper2-list" class="topic-list"></div>
+  </section>
+
+  <!-- TO-DO TAB -->
+  <section id="tab-todos" class="tab-content">
+    <div class="section-head">
+      <h2>To-Do List</h2>
+    </div>
+    <div class="todo-add">
+      <input type="text" id="todo-input" placeholder="नया task लिखें..." maxlength="100">
+      <select id="todo-priority">
+        <option value="high">🔴 High</option>
+        <option value="med" selected>🟡 Medium</option>
+        <option value="low">🟢 Low</option>
+      </select>
+      <button id="todo-add-btn">जोड़ें</button>
+    </div>
+    <div id="todo-list" class="todo-list"></div>
+  </section>
+
+  <!-- STATS TAB -->
+  <section id="tab-stats" class="tab-content">
+    <div class="section-head"><h2>Progress Report</h2></div>
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="section-head" style="margin-top:20px;"><h2>Mock Score Tracker</h2></div>
+    <div class="mock-add">
+      <input type="number" id="mock-p1" placeholder="Paper-1 marks" min="0" max="150">
+      <input type="number" id="mock-p2" placeholder="Paper-2 marks" min="0" max="300">
+      <button id="mock-add-btn">Add Mock</button>
+    </div>
+    <div id="mock-list" class="mock-list"></div>
+  </section>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
